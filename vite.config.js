@@ -12,7 +12,7 @@ import { buildCsp } from "./csp.config.js";
  * netlify.toml / vercel.json are the stronger form; this is the floor, not the ceiling.
  */
 function cspPlugin(env) {
-  const csp = buildCsp(env.VITE_CLAUDE_PROXY_URL, { forMeta: true });
+  const csp = buildCsp(env.VITE_AI_PROXY_URL || env.VITE_CLAUDE_PROXY_URL, { forMeta: true });
   return {
     name: "otter-shell-csp",
     // Build only. The dev server injects an INLINE React Refresh preamble, which a

@@ -97,8 +97,10 @@ The CSP applies to built output only. The dev server injects an inline React Ref
 that a strict `script-src` blocks, and weakening the policy to accommodate dev would mean never
 exercising the policy you actually ship. Use `npm run preview` to test it.
 
-`docs/security-audit.md` records both audit passes, including what was fixed, what was
-reproduced first, and what residual risk is knowingly accepted.
+`docs/security-audit.md` and the root [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md) record all three
+audit passes, including third-party Google Fonts removal, constant-time `X-Proxy-Token`
+authentication + server-pinned system prompts on `migration/proxy_starter.py`, multi-provider
+`GEMINI_API_KEY` + `ANTHROPIC_API_KEY` support, and negative `pytest` verification.
 
 ## What works locally vs. what doesn't
 
@@ -134,8 +136,8 @@ The AI features read one environment variable, `VITE_CLAUDE_PROXY_URL`. There is
 hardcoded endpoint and no code to edit.
 
 1. Read `migration/03_PROXY_CONTRACT.md` and run `migration/proxy_starter.py`
-   (FastAPI; keeps your `ANTHROPIC_API_KEY` server-side only).
-2. Copy `.env.example` to `.env.local` and point the variable at it:
+   (FastAPI; keeps your `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` and `OTTER_SHELL_PROXY_TOKEN` server-side only).
+2. Copy `.env.example` to `.env.local` and point `VITE_AI_PROXY_URL` (or `VITE_CLAUDE_PROXY_URL`) at it:
 
    ```bash
    cp .env.example .env.local

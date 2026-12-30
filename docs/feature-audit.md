@@ -203,8 +203,8 @@ were reproduced here:
 
 - **`style-src 'unsafe-inline'`** — structural to the single-file component; see
   `docs/security-audit.md` §2.2.
-- **Google Fonts is a third-party request** — self-hosting the two families would remove the
-  availability and privacy dependency.
+- **Google Fonts startup request — Fixed (post-build AppSec pass).** Removed the Google Fonts
+  `@import` and external `font-src`/`style-src` origins so startup contacts zero font CDNs.
 - **The AI generator is off by default** — deliberate. It needs a proxy holding a key
   server-side, and a public proxy is a public spend endpoint.
 - **The TypeScript/Zustand port** — `migration/` still describes work not done here. The

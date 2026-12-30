@@ -12,11 +12,8 @@
 export const KEV_ORIGIN = "https://raw.githubusercontent.com";
 
 /**
- * @param {string} proxyUrl  VITE_CLAUDE_PROXY_URL, or "" when the AI features are off.
+ * @param {string} proxyUrl  VITE_AI_PROXY_URL / VITE_CLAUDE_PROXY_URL, or "" when AI features are off.
  * @param {{ forMeta?: boolean }} opts
- *   forMeta drops `frame-ancestors`, which browsers ignore in a <meta> tag and warn
- *   about in the console. Clickjacking protection comes from the real headers instead
- *   (frame-ancestors + X-Frame-Options in netlify.toml / vercel.json).
  */
 export function buildCsp(proxyUrl = "", { forMeta = false } = {}) {
   const connect = ["'self'", KEV_ORIGIN];
@@ -24,19 +21,16 @@ export function buildCsp(proxyUrl = "", { forMeta = false } = {}) {
   if (url) {
     let origin;
     try { origin = new URL(url).origin; }
-    catch { throw new Error(`VITE_CLAUDE_PROXY_URL is not a valid absolute URL: ${url}`); }
+    catch { throw new Error(`Proxy URL is not a valid absolute URL: ${url}`); }
     connect.push(origin);
   }
 
   const directives = [
     "default-src 'none'",
     "script-src 'self'",
-    // 'unsafe-inline' is required and deliberate: the component ships its stylesheet
-    // as a React <style> element and uses inline style attributes for severity
-    // colours. Dropping it means extracting the CSS to a real stylesheet — recorded
-    // in docs/security-audit.md as an accepted, documented limitation.
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    // Zero third-party font CDNs: visitors never leak their IP to fonts.googleapis.com on load.
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data:",
     `connect-src ${connect.join(" ")}`,
     "base-uri 'none'",

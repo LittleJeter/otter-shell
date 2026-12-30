@@ -6,3 +6,7 @@ dist/
 .env.*
 !.env.example
 .vite/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/

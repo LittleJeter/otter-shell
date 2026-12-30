@@ -207,12 +207,22 @@ function lsClear() { try { window.localStorage.removeItem(LS_KEY); return true; 
 
    Never put an API key in this frontend — a bundled key is a published key. ---- */
 const CLAUDE_ENDPOINT = String(
-  (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_CLAUDE_PROXY_URL) || ""
+  (typeof import.meta !== "undefined" &&
+    import.meta.env &&
+    (import.meta.env.VITE_AI_PROXY_URL || import.meta.env.VITE_CLAUDE_PROXY_URL)) ||
+    ""
 ).trim();
+const PROXY_TOKEN = String(
+  (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_AI_PROXY_TOKEN) || ""
+).trim();
+const proxyHeaders = () =>
+  PROXY_TOKEN
+    ? { "Content-Type": "application/json", "X-Proxy-Token": PROXY_TOKEN }
+    : { "Content-Type": "application/json" };
 const AI_ENABLED = CLAUDE_ENDPOINT.length > 0;
 const AI_DISABLED_MSG =
-  "AI generation is disabled in this build. It needs a backend that holds an Anthropic API key " +
-  "server-side — set VITE_CLAUDE_PROXY_URL to your proxy and rebuild (see the README). " +
+  "AI generation is disabled in this build. It needs a server-side proxy holding a Gemini or Anthropic API key " +
+  "— set VITE_AI_PROXY_URL (or VITE_CLAUDE_PROXY_URL) to your proxy and rebuild (see the README). " +
   "Every other feature — the 18-hunt library, Sigma import/export, ATT&CK coverage and the live CISA KEV scan — works without it.";
 
 const PLATFORMS = [
@@ -2459,7 +2469,7 @@ export default function OtterShell() {
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
       let res;
-      try { res = await fetch(CLAUDE_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined }); }
+      try { res = await fetch(CLAUDE_ENDPOINT, { method: "POST", headers: proxyHeaders(), body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined }); }
       finally { if (timer) clearTimeout(timer); }
       const data = await res.json();
       if (!res.ok) {
@@ -2741,7 +2751,7 @@ export default function OtterShell() {
       try {
         const sys = "You are a threat-intel analyst. Use web search to find the most RECENT entries in the CISA Known Exploited Vulnerabilities (KEV) catalog that affect any product in the stack below. Return ONLY a JSON array (no markdown, no prose) of up to 8 objects, newest first, each with keys: cve, product, desc (<=18 words), dateAdded (YYYY-MM-DD if known else empty). Return only the JSON array.";
         const res = await fetch(CLAUDE_ENDPOINT, {
-          method: "POST", headers: { "Content-Type": "application/json" },
+          method: "POST", headers: proxyHeaders(),
           body: JSON.stringify({
             model: "claude-sonnet-4-20250514", max_tokens: 1000,
             messages: [{ role: "user", content: sys + "\n\nStack:\n" + stack }],
@@ -3386,10 +3396,9 @@ tags:
   - attack.t1059.001`;
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 .qr-root{--bg:#0a0e12;--panel:#11161c;--panel2:#0d1218;--panel3:#151c24;--line:#1d2730;--line2:#28333d;--txt:#d6dde4;--txt-hi:#f2f6fa;--muted:#74808c;--amber:#f5a623;--amber-dk:#c9821a;--teal:#2dd4bf;--teal-dk:#1fa896;
   --radius:9px;--radius-lg:14px;--shadow:0 2px 8px rgba(0,0,0,.35);--shadow-lg:0 24px 80px rgba(0,0,0,.6);--ease:cubic-bezier(.22,.61,.36,1);
-  font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;width:100%;
+  font-family:'IBM Plex Sans',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;width:100%;
   background-image:radial-gradient(circle at 12% -10%,rgba(245,166,35,.06),transparent 40%),radial-gradient(circle at 90% 0%,rgba(45,212,191,.05),transparent 45%),linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
   background-size:auto,auto,42px 42px,42px 42px;}
 .qr-root *{box-sizing:border-box;}
