@@ -1,5 +1,7 @@
 # Otter Shell — Threat Hunt Console
 
+[![CI](https://github.com/LittleJeter/otter-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/otter-shell/actions/workflows/ci.yml)
+
 > [!IMPORTANT]
 > **This is a test / portfolio project, not production security tooling.** It is published
 > to demonstrate the design and engineering, and it is not supported, not maintained on any
